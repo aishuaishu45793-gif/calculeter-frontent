@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="card" id="card" data-mode="standard">
+      <!-- ===== Top bar: mode tabs + quick actions ===== -->
+      <header class="top">
+        <div class="tabs" role="tablist" aria-label="Calculator mode">
+          <button role="tab" data-mode="standard" aria-selected="true">
+            Standard
+          </button>
+          <button role="tab" data-mode="scientific" aria-selected="false">
+            Scientific
+          </button>
+          <button role="tab" data-mode="tools" aria-selected="false">
+            Tools
+          </button>
+        </div>
+        <div class="actions">
+          <button
+            class="icon"
+            id="btnHistory"
+            aria-label="History (H)"
+            title="History (H)"
+          >
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+          </button>
+          <button
+            class="icon"
+            id="btnCopy"
+            aria-label="Copy result (Ctrl+C)"
+            title="Copy result (Ctrl+C)"
+          >
+            <svg viewBox="0 0 24 24">
+              <rect x="9" y="9" width="11" height="11" rx="2" />
+              <path d="M5 15V6a2 2 0 0 1 2-2h9" />
+            </svg>
+          </button>
+          <button
+            class="icon"
+            id="btnSettings"
+            aria-label="Settings"
+            title="Settings"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+              <circle cx="16" cy="7" r="2" />
+              <circle cx="8" cy="17" r="2" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- ===== Display ===== -->
+      <section class="screen" id="screen" aria-live="polite">
+        <div class="badges">
+          <span id="angleBadge">DEG</span><span id="memBadge" hidden>M</span>
+        </div>
+        <div class="expr" id="expr">&nbsp;</div>
+        <div class="result" id="result">0</div>
+      </section>
+
+      <!-- ===== Keypads ===== -->
+      <section class="pad" id="pad">
+        <!-- Scientific keys (visible only in Scientific mode) -->
+        <div class="keys keys-sci" id="keysSci">
+          <button class="k fn" data-act="second">2nd</button>
+          <button class="k fn" data-act="angle" id="angleKey">DEG</button>
+          <button class="k fn" data-act="const" data-val="π">π</button>
+          <button class="k fn" data-act="const" data-val="e">e</button>
+
+          <button
+            class="k fn"
+            data-act="fn"
+            data-val="sin"
+            data-label="sin"
+            data-alt-act="fn"
+            data-alt-val="asin"
+            data-alt-label="sin⁻¹"
+          >
+            sin
+          </button>
+          <button
+            class="k fn"
+            data-act="fn"
+            data-val="cos"
+            data-label="cos"
+            data-alt-act="fn"
+            data-alt-val="acos"
+            data-alt-label="cos⁻¹"
+          >
+            cos
+          </button>
+          <button
+            class="k fn"
+            data-act="fn"
+            data-val="tan"
+            data-label="tan"
+            data-alt-act="fn"
+            data-alt-val="atan"
+            data-alt-label="tan⁻¹"
+          >
+            tan
+          </button>
+          <button class="k fn" data-act="fact">n!</button>
+
+          <button class="k fn" data-act="fn" data-val="sinh">sinh</button>
+          <button class="k fn" data-act="fn" data-val="cosh">cosh</button>
+          <button class="k fn" data-act="fn" data-val="tanh">tanh</button>
+          <button class="k fn" data-act="fn" data-val="log2">log₂</button>
+
+          <button class="k fn" data-act="fn" data-val="ln">ln</button>
+          <button class="k fn" data-act="fn" data-val="log">log</button>
+          <button class="k fn" data-act="fn" data-val="√">√x</button>
+          <button class="k fn" data-act="powk" data-val="2">x²</button>
+
+          <button class="k fn" data-act="pow" data-val="^">xʸ</button>
+          <button class="k fn" data-act="inv">1/x</button>
+          <button class="k fn" data-act="fn" data-val="abs">|x|</button>
+          <button class="k fn" data-act="op" data-val="mod">mod</button>
+
+          <button class="k fn" data-act="fn" data-val="floor">⌊x⌋</button>
+          <button class="k fn" data-act="fn" data-val="ceil">⌈x⌉</button>
+          <button class="k fn" data-act="fn" data-val="round">round</button>
+          <button class="k fn" data-act="rand">rand</button>
+
+          <button class="k fn" data-act="ex">eˣ</button>
+          <button class="k fn" data-act="tenx">10ˣ</button>
+          <button class="k fn" data-act="fn" data-val="∛">∛x</button>
+          <button class="k fn" data-act="powk" data-val="3">x³</button>
+        </div>
+
+        <!-- Standard keys -->
+        <div class="keys keys-std" id="keysStd">
+          <button class="k mem" data-act="mc" title="Memory clear">MC</button>
+          <button class="k mem" data-act="mr" title="Memory recall">MR</button>
+          <button class="k mem" data-act="mplus" title="Add to memory">
+            M+
+          </button>
+          <button class="k mem" data-act="mminus" title="Subtract from memory">
+            M−
+          </button>
+
+          <button class="k fn" data-act="paren" data-val="(">(</button>
+          <button class="k fn" data-act="paren" data-val=")">)</button>
+          <button
+            class="k fn"
+            data-act="const"
+            data-val="Ans"
+            title="Last answer"
+          >
+            Ans
+          </button>
+          <button class="k fn" data-act="fn" data-val="√">√</button>
+
+          <button class="k clr" data-act="ac" title="All clear (Esc)">
+            AC
+          </button>
+          <button class="k fn" data-act="back" title="Backspace">⌫</button>
+          <button class="k fn" data-act="pct" title="Percent">%</button>
+          <button class="k op" data-act="op" data-val="÷">÷</button>
+
+          <button class="k" data-act="num" data-val="7">7</button>
+          <button class="k" data-act="num" data-val="8">8</button>
+          <button class="k" data-act="num" data-val="9">9</button>
+          <button class="k op" data-act="op" data-val="×">×</button>
+
+          <button class="k" data-act="num" data-val="4">4</button>
+          <button class="k" data-act="num" data-val="5">5</button>
+          <button class="k" data-act="num" data-val="6">6</button>
+          <button class="k op" data-act="op" data-val="−">−</button>
+
+          <button class="k" data-act="num" data-val="1">1</button>
+          <button class="k" data-act="num" data-val="2">2</button>
+          <button class="k" data-act="num" data-val="3">3</button>
+          <button class="k op" data-act="op" data-val="+">+</button>
+
+          <button class="k fn" data-act="sign" title="Change sign">±</button>
+          <button class="k" data-act="num" data-val="0">0</button>
+          <button class="k" data-act="dot">.</button>
+          <button class="k eq" data-act="eq" title="Equals (Enter)">=</button>
+        </div>
+      </section>
+
+      <!-- ===== Real-world tools ===== -->
+      <section class="tools" id="toolsPanel" hidden>
+        <label class="fld">
+          <span>Choose a tool</span>
+          <select id="toolSelect"></select>
+        </label>
+        <div class="tool-form" id="toolForm"></div>
+        <div class="tool-results" id="toolResults" aria-live="polite"></div>
+      </section>
+
+      <!-- ===== History drawer ===== -->
+      <aside
+        class="drawer"
+        id="historyDrawer"
+        aria-label="History"
+        aria-hidden="true"
+      >
+        <div class="drawer-head">
+          <h2>History</h2>
+          <div>
+            <button class="text-btn" id="btnClearHistory">Clear</button>
+            <button class="icon" data-close aria-label="Close history">
+              <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          </div>
+        </div>
+        <ul class="history-list" id="historyList"></ul>
+      </aside>
+
+      <!-- ===== Settings drawer ===== -->
+      <aside
+        class="drawer"
+        id="settingsDrawer"
+        aria-label="Settings"
+        aria-hidden="true"
+      >
+        <div class="drawer-head">
+          <h2>Settings</h2>
+          <button class="icon" data-close aria-label="Close settings">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+
+        <div class="settings">
+          <fieldset>
+            <legend>Theme</legend>
+            <label
+              ><input type="radio" name="theme" value="light" /> Light</label
+            >
+            <label><input type="radio" name="theme" value="dark" /> Dark</label>
+            <label
+              ><input type="radio" name="theme" value="ocean" /> Ocean</label
+            >
+          </fieldset>
+
+          <label class="fld">
+            <span>Number format</span>
+            <select id="localeSelect">
+              <option value="en-US">International (1,234,567)</option>
+              <option value="en-IN">Indian (12,34,567)</option>
+            </select>
+          </label>
+
+          <label class="check"
+            ><input type="checkbox" id="hapticsToggle" /> Vibrate on key press
+            (phones)</label
+          >
+
+          <h3>Keyboard shortcuts</h3>
+          <dl class="shortcuts">
+            <dt>0–9 . + − * /</dt>
+            <dd>Type numbers and operators</dd>
+            <dt>( ) % ! ^</dt>
+            <dd>Brackets, percent, factorial, power</dd>
+            <dt>Enter or =</dt>
+            <dd>Calculate</dd>
+            <dt>Backspace</dt>
+            <dd>Delete last character</dd>
+            <dt>Esc or Delete</dt>
+            <dd>Clear all (Esc also closes panels)</dd>
+            <dt>P</dt>
+            <dd>Insert π</dd>
+            <dt>H</dt>
+            <dd>Open history</dd>
+            <dt>Ctrl + C / Ctrl + V</dt>
+            <dd>Copy result / paste expression</dd>
+          </dl>
+
+          <button class="text-btn danger" id="btnReset">
+            Clear history and memory
+          </button>
+        </div>
+      </aside>
+
+      <div class="toast" id="toast" role="status"></div>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
